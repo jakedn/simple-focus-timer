@@ -1,0 +1,171 @@
+/* Colors, light and dark. Red means one thing here: stop working. */
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#e7f1ea, #12271f);
+  --ink: light-dark(#16352a, #e6f2ea);
+  --quiet: light-dark(#48665a, #a3beb1);
+  --line: light-dark(#a9c4b5, #3c5a4d);
+  --unripe: light-dark(#86b84f, #9ccc63);
+  --ripe: light-dark(#d92b20, #ff5b49);
+  --stop: #d92b20;
+  --go: #148046;
+}
+[data-mode="break"] {
+  --ground: light-dark(#fff0c4, #372a06);
+  --ink: light-dark(#3a2c00, #fff0c4);
+  --quiet: light-dark(#6b571a, #d6c085);
+  --line: light-dark(#d9c078, #6f5a1f);
+}
+.floating { color-scheme: dark; } /* matches the frame Chrome draws around it */
+
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--ground); }
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--ground);
+  font: 500 1rem/1.5 system-ui, -apple-system, Inter, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--go); outline-offset: 2px; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The page */
+main {
+  width: min(100%, 27rem);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Choosing the times. It reads as one sentence. */
+fieldset { border: 0; padding: 0; margin-bottom: 2rem; }
+legend { padding: 0; margin-bottom: .75rem; font-size: 1.9rem; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+.choices { display: flex; align-items: center; gap: .4rem; }
+.choices label { position: relative; }
+.choices label input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.choices label span, .choices input[type="number"] {
+  display: block;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 1.5px solid var(--line);
+  border-radius: .8rem;
+  background: none;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 650;
+  line-height: calc(3.25rem - 3px);
+}
+.choices input[type="number"] { width: 4.75rem; }
+input[type="number"] { appearance: textfield; }
+input::-webkit-inner-spin-button { appearance: none; }
+.choices input::placeholder { color: var(--quiet); font-weight: 500; font-size: 1rem; opacity: 1; }
+.choices input:checked + span,
+.choices input[type="number"]:not(:placeholder-shown) { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.choices input:focus-visible + span { outline: 3px solid var(--go); outline-offset: 2px; }
+.choices > span { margin-left: .25rem; color: var(--quiet); }
+
+/* Set once and remembered, so it stays quieter than the times above it */
+.ring { display: flex; align-items: center; gap: .6rem; margin-bottom: 2rem; color: var(--quiet); }
+.ring input { width: 4rem; height: 2.5rem; border: 1.5px solid var(--line); border-radius: .8rem; background: none; text-align: center; font-weight: 650; color: var(--ink); }
+
+.go {
+  width: 100%;
+  height: 3.75rem;
+  border: 0;
+  border-radius: .8rem;
+  background: var(--go);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.go:hover { filter: brightness(1.08); }
+.go:active { transform: translateY(1px); }
+.plain { align-self: flex-start; margin-top: 1rem; padding: .4rem 0; border: 0; background: none; color: var(--quiet); text-decoration: underline; text-underline-offset: .25em; }
+.plain:hover { color: var(--ink); }
+.note { margin-top: 1rem; }
+.note:empty { display: none; }
+.while-running { margin-top: 2rem; color: var(--quiet); }
+
+/* The timer */
+.top { display: flex; justify-content: space-between; font-weight: 650; }
+.top span:last-child { color: var(--quiet); font-weight: 500; }
+.time { font-size: clamp(6rem, 30vw, 9.5rem); line-height: 1; font-weight: 700; letter-spacing: -.045em; font-variant-numeric: tabular-nums; margin-left: -.04em; }
+[data-long="true"] .time { font-size: clamp(4.5rem, 23vw, 7.5rem); } /* 100 minutes or more */
+[data-mode="paused"] .time { opacity: .45; }
+
+/* Finished sessions hang on the vine. The current one grows and ripens. */
+.vine { display: flex; gap: .5rem; height: 1.7rem; margin: .5rem 0 .75rem; border-top: 2px solid var(--unripe); }
+.vine i { position: relative; width: 1rem; height: .95rem; margin-top: .45rem; border-radius: 50%; background: var(--ripe); }
+.vine i::before { content: ""; position: absolute; left: calc(50% - 1px); top: -.5rem; width: 2px; height: .6rem; background: var(--unripe); }
+.vine .growing {
+  background: color-mix(in oklch, var(--unripe), var(--ripe) calc(var(--grown) * 100%));
+  transform: scale(calc(.55 + .45 * var(--grown)));
+  transform-origin: 50% -.45rem;
+}
+
+.controls { display: flex; gap: .5rem; }
+.controls button { flex: 1; height: 2.75rem; border: 1.5px solid var(--line); border-radius: .8rem; background: none; font-weight: 600; }
+.controls button:hover { border-color: var(--ink); }
+
+.hello { font-size: 1.9rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.away .go { margin-top: 1rem; }
+
+/* The alarm fills the whole window */
+.alarm {
+  position: fixed;
+  inset: 0;
+  border: 0;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  color: #fff;
+  background: var(--alarm);
+}
+[data-alarm="break"] { --alarm: var(--stop); }
+[data-alarm="work"] { --alarm: var(--go); }
+.message { font-size: clamp(2.5rem, 12vw, 6rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+.left { font-variant-numeric: tabular-nums; }
+/* Swaps its colors once a second, well under the three flashes that can harm. */
+[data-ringing="true"] .alarm { animation: swap 1s steps(1) infinite; }
+@keyframes swap { 50% { background: #fff; color: var(--alarm); } }
+@media (prefers-reduced-motion: reduce) { [data-ringing="true"] .alarm { animation: none; } }
+
+/* What shows when */
+html:not([data-mode="setup"]) #setup,
+html:is([data-mode="setup"], [data-mode="away"]) :is(.timer, .while-running, .reopen),
+html:not([data-mode="away"]) .away,
+html[data-alarm=""] .alarm,
+html:not([data-alarm]) .alarm,
+html:not([data-floating="closed"]) .reopen { display: none; }
+
+/* The floating window: the same timer, sized to fit whatever you drag it to */
+.floating body { overflow: hidden; user-select: none; }
+.floating :is(.timer, .away) { height: 100vh; padding: 3vh 5vw 4vh; display: flex; flex-direction: column; justify-content: space-between; }
+.floating .top { font-size: max(.75rem, min(5vw, 7vh)); line-height: 1.3; }
+.floating .time { font-size: min(35vw, 46vh); line-height: .9; }
+.floating[data-long="true"] .time { font-size: min(28vw, 46vh); }
+.floating .vine { margin: 0; flex: none; height: 1.5rem; }
+.floating .controls button { height: max(1.6rem, 15vh); font-size: max(.75rem, min(4.6vw, 7vh)); border-radius: .5rem; }
+.floating .message { font-size: min(14.5vw, 34vh); }
+.floating .left { font-size: max(.75rem, min(5vw, 9vh)); }
+.floating .away { font-size: max(.75rem, min(4.6vw, 7vh)); }
+.floating .hello { font-size: min(11vw, 20vh); }
+.floating .away .go { height: max(1.8rem, 24vh); margin: 0; font-size: max(.8rem, min(6vw, 9vh)); border-radius: .5rem; }
+
+/* Dragged very small, it keeps only the countdown */
+@media (max-height: 130px) {
+  .floating :is(.top, .vine, .controls, .left) { display: none; }
+  .floating .timer { justify-content: center; align-items: center; padding: 0; }
+  .floating .time { font-size: min(37vw, 90vh); }
+  .floating[data-long="true"] .time { font-size: min(30vw, 90vh); }
+  .floating .message { font-size: min(15vw, 60vh); }
+}

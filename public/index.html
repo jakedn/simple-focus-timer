@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-mode="setup">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simple Focus Timer</title>
+  <meta name="description" content="Work and break timer with an alarm you can't miss.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1 class="hidden">Simple Focus Timer</h1>
+
+    <form id="setup">
+      <fieldset>
+        <legend>Work for</legend>
+        <div class="choices">
+          <label><input type="radio" name="work" value="10"><span>10</span></label>
+          <label><input type="radio" name="work" value="20"><span>20</span></label>
+          <label><input type="radio" name="work" value="25" checked><span>25</span></label>
+          <input type="number" name="work-other" min="1" max="180" step="1" placeholder="Other" aria-label="Other work time, in minutes">
+          <span>minutes</span>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>then rest for</legend>
+        <div class="choices">
+          <label><input type="radio" name="break" value="5" checked><span>5</span></label>
+          <label><input type="radio" name="break" value="10"><span>10</span></label>
+          <input type="number" name="break-other" min="1" max="60" step="1" placeholder="Other" aria-label="Other break time, in minutes">
+          <span>minutes</span>
+        </div>
+      </fieldset>
+      <label class="ring">
+        Ring time
+        <input type="number" name="ring" min="1" max="300" step="1" value="5" required aria-label="Ring time, in seconds">
+        seconds
+      </label>
+      <button class="go" data-do="start">Start</button>
+      <button class="plain" type="button" data-do="test">Test the alarm</button>
+    </form>
+
+    <div id="here"></div>
+
+    <p class="while-running">You can minimize this window, but don’t close it.</p>
+    <button class="plain reopen" type="button" data-do="reopen">Reopen countdown</button>
+    <p class="note" role="status" data-text="note"></p>
+  </main>
+
+  <!-- The timer itself. The page and the floating window each get a copy. -->
+  <template id="timer">
+    <section class="timer">
+      <p class="top"><span data-text="phase"></span><span data-text="count"></span></p>
+      <p class="time" role="timer" data-text="time"></p>
+      <div class="vine" aria-hidden="true"></div>
+      <div class="controls">
+        <button type="button" data-do="pause" data-text="pause"></button>
+        <button type="button" data-do="skip">Skip</button>
+        <button type="button" data-do="stop">Stop</button>
+      </div>
+    </section>
+    <section class="away">
+      <p class="hello">Welcome back</p>
+      <p>The timer paused while you were away.</p>
+      <button class="go" type="button" data-do="continue">Continue</button>
+    </section>
+    <button class="alarm" type="button">
+      <span class="message" role="alert" data-text="message"></span>
+      <span class="left" data-text="left"></span>
+    </button>
+  </template>
+
+  <script src="js/core.js"></script>
+  <script src="js/clock.js"></script>
+  <script src="js/alarm.js"></script>
+  <script src="js/floating.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
